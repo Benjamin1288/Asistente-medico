@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediAssist IA - Diagnóstico Médico Asistido</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MediAssist IA</h1>
+            <div class="disclaimer">
+                ⚕️ Este sistema es solo de apoyo y no sustituye un diagnóstico médico profesional.
+            </div>
+        </header>
+
+        <main>
+            <section class="symptoms-form">
+                <form id="diagnosisForm">
+                    <div class="form-group">
+                        <label for="symptoms">Describe tus síntomas:</label>
+                        <textarea 
+                            id="symptoms" 
+                            name="symptoms" 
+                            rows="4" 
+                            placeholder="Ejemplo: fiebre, dolor de cabeza, cansancio..."
+                            required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Analizar Síntomas</button>
+                </form>
+            </section>
+
+            <section class="diagnosis-result hidden" id="diagnosisResult">
+                <h2>Resultado del Análisis</h2>
+                <div class="diagnosis-card">
+                    <div class="diagnosis-header">
+                        <h3>Diagnóstico Probable</h3>
+                        <p id="diagnosisName"></p>
+                    </div>
+                    <div class="diagnosis-body">
+                        <h4>Descripción</h4>
+                        <p id="diagnosisDescription"></p>
+                        <h4>Recomendaciones</h4>
+                        <ul id="recommendations"></ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                    <button id="showHistory" class="btn-secondary">Ver Historial</button>
+                    <button id="showNotifications" class="btn-secondary">Ver Notificaciones</button>
+                    <button id="exportPDF" class="btn-primary" disabled>Exportar a PDF</button>
+                    <button id="exportExcel" class="btn-primary" disabled>Exportar a Excel</button>
+                </div>
+                <div id="historyFilters" class="history-filters hidden">
+                    <div class="filters-row">
+                        <div class="filter-group">
+                            <input type="text" id="searchInput" placeholder="Buscar por síntomas o diagnóstico..." class="filter-input">
+                        </div>
+                        <div class="filter-group">
+                            <select id="severityFilter" class="filter-select">
+                                <option value="">Todas las severidades</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <input type="date" id="dateFilter" class="filter-input" title="Filtrar por fecha">
+                        </div>
+                        <button id="clearFilters" class="btn-secondary">Limpiar Filtros</button>
+                    </div>
+                </div>
+                <div id="historyList" class="history-list hidden"></div>
+            </section>
+            
+            <section id="notificationsSection" class="notifications-section hidden">
+                <h2>Notificaciones y Recordatorios</h2>
+                
+                <div class="add-notification-form" style="margin-bottom: 2rem; padding: 1rem; background-color: #f8f9fa; border-radius: 8px;">
+                    <h3>Agregar Nuevo Recordatorio</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <label for="notificationType">Tipo de Recordatorio:</label>
+                            <select id="notificationType" class="filter-select" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="medication">Recordatorio de Medicamento</option>
+                                <option value="followup">Seguimiento de Diagnóstico</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="medicationName">Nombre del Medicamento:</label>
+                            <input type="text" id="medicationName" class="filter-input" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;" placeholder="Ej: Paracetamol, Hipertensión, etc.">
+                        </div>
+                        <div id="dosageFrequencyContainer">
+                            <label for="medicationDosage">Dosis y Frecuencia:</label>
+                            <input type="text" id="medicationDosage" class="filter-input" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;" placeholder="Ej: 1 pastilla cada 8 horas">
+                        </div>
+                        <div id="followUpDescriptionContainer" class="hidden">
+                            <label for="followUpDescription">Descripción del Seguimiento:</label>
+                            <input type="text" id="followUpDescription" class="filter-input" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;" placeholder="Ej: Revisión general, análisis de sangre, etc.">
+                        </div>
+                        <div>
+                            <label for="notificationTime">Fecha y Hora:</label>
+                            <input type="datetime-local" id="notificationTime" class="filter-input" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                        </div>
+                        <div>
+                            <label for="notificationSeverity">Severidad:</label>
+                            <select id="notificationSeverity" class="filter-select" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                                <option value="low">Baja</option>
+                                <option value="medium" selected>Media</option>
+                                <option value="high">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="addNotificationBtn" class="btn-primary" style="padding: 0.5rem 1rem;">Agregar Recordatorio</button>
+                </div>
+                
+                <div id="notificationsList" class="notifications-list"></div>
+            </section>
+        </main>
+
+        <div id="loadingSpinner" class="loading-spinner hidden">
+            <div class="spinner"></div>
+            <p>Analizando síntomas...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

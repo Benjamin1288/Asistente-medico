@@ -1,0 +1,38 @@
+{
+  "name": "mediassist-ia",
+  "version": "1.0.0",
+  "description": "Sistema de diagnóstico médico asistido con inteligencia artificial",
+  "main": "src/backend/server.js",
+  "scripts": {
+    "start": "node src/backend/server.js",
+    "dev": "nodemon src/backend/server.js",
+    "init-db": "node src/backend/db/init-db.js",
+    "setup": "node setup.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "medical",
+    "ai",
+    "diagnosis",
+    "rag",
+    "mcp"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@huggingface/inference": "^4.13.0",
+    "@modelcontextprotocol/sdk": "^1.20.2",
+    "@supabase/supabase-js": "^2.38.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "groq-sdk": "^0.34.0",
+    "node-fetch": "^3.3.2",
+    "ollama": "^0.6.0",
+    "openai": "^4.0.0",
+    "pgvector": "^0.1.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
